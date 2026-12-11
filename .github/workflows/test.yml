@@ -10,6 +10,9 @@ name: Test
 # shared public workflows repo exists, or periods becomes internal (planned by Platform) and can call
 # the shared workflow directly.
 #
+# Runs the suite on Rails 8.1 and 7.2 (dual boot, NFG-4794) behind one aggregate `test` check.
+# This diverges from the shared gem-test.yml copy on purpose.
+#
 # Same hardening as the shared workflow: read-only token (NFG-5012), actions pinned to full commit SHAs
 # with the version in a comment (ITD-003), and a pinned runner image so a runner-label change cannot
 # break a release (NFG-5011). Dependabot (.github/dependabot.yml) keeps the pins current.
@@ -24,11 +27,40 @@ permissions:
   contents: read
 
 jobs:
+  # Aggregate gate named `test`: the main branch ruleset requires a status check called `test`
+  # (publish-gem.yml also gates on it), which the per-Rails matrix jobs below do not produce under
+  # that exact name. Same pattern as sso_openid (NFG-4798).
   test:
     name: test
+    needs: rspec
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require every Rails leg to pass
+        run: |
+          if [ "${{ needs.rspec.result }}" != "success" ]; then
+            echo "Matrix result: ${{ needs.rspec.result }}" >&2
+            exit 1
+          fi
+
+  rspec:
+    name: test (${{ matrix.rails }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Rails 8.1 is what the default Gemfile resolves (NFG-4794).
+          - rails: rails-8.1
+            gemfile: Gemfile
+          # The gemspec stays dual-compatible (>= 7.2, < 8.2) until every consumer is on 8.1.
+          - rails: rails-7.2
+            gemfile: gemfiles/rails_7_2.gemfile
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/${{ matrix.gemfile }}
     steps:
       # actions/checkout v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -51,6 +83,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: periods-test-results
+          name: periods-test-results-${{ matrix.rails }}
           path: tmp/test-results
           if-no-files-found: ignore

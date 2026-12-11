@@ -26,6 +26,18 @@ TODO: Write usage instructions here
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
+## Rails compatibility (dual boot)
+
+The gemspec allows Rails `>= 7.2, < 8.2`. The default `Gemfile` resolves Rails 8.1; the Rails 7.2 leg
+lives in `gemfiles/rails_7_2.gemfile`. CI runs both (`test (rails-8.1)`, `test (rails-7.2)`) and an
+aggregate `test` job keeps the required check name. Locally:
+
+```sh
+bundle exec rspec
+BUNDLE_GEMFILE=gemfiles/rails_7_2.gemfile bundle install
+BUNDLE_GEMFILE=gemfiles/rails_7_2.gemfile bundle exec rspec
+```
+
 ## CI and Releasing
 
 GitHub Actions runs everything; there is no CircleCI, Travis or Solano config for this repo.
@@ -49,7 +61,8 @@ SHAs (see the comment in `.github/dependabot.yml`).
 `VERSION` in `lib/periods/version.rb` in your pull request. When that PR merges to `main` and the
 tests pass, the workflow builds the gem, publishes it, and tags the commit `v<version>`. A merge that
 does not change the version finds the `v<version>` tag already present and publishes nothing. Do not
-run `rake release`, `gem push` or `git tag` by hand.
+run `rake release`, `gem push` or `git tag` by hand; `bin/publish_gem` is a break-glass fallback only (it
+does not tag).
 
 If a run publishes the package but fails to push the tag, re-run the workflow: it detects the
 published version and recreates the tag only if the published package matches the commit.

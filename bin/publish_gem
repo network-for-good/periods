@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Build and publish periods to the network-for-good GitHub Packages registry.
+#
+# Usage: bin/publish_gem
+#
+# Break-glass fallback only. The normal release path is .github/workflows/publish-gem.yml, which runs
+# on merges to main that bump lib/periods/version.rb (see README's CI and Releasing section) and also
+# creates the v<version> tag. This script does NOT tag; if you use it, tag the release afterwards.
+#
+# Requires a `:github` entry in ~/.gem/credentials with a GitHub personal access token that has the
+# `write:packages` scope:
+#   :github: Bearer <token>
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+GEM_HOST="https://rubygems.pkg.github.com/network-for-good"
+VERSION="$(ruby -r ./lib/periods/version -e 'puts Periods::VERSION')"
+GEM_FILE="pkg/periods-${VERSION}.gem"
+
+if ! grep -q '^:github:' "${HOME}/.gem/credentials" 2>/dev/null; then
+  echo "ERROR: no :github key found in ~/.gem/credentials" >&2
+  echo "Add a line like ':github: Bearer <token>' (token needs write:packages scope)." >&2
+  exit 1
+fi
+
+mkdir -p pkg
+echo "Building periods ${VERSION}..."
+gem build periods.gemspec -o "${GEM_FILE}"
+
+echo "Pushing ${GEM_FILE} to ${GEM_HOST}..."
+gem push --key github --host "${GEM_HOST}" "${GEM_FILE}"
