@@ -61,7 +61,8 @@ SHAs (see the comment in `.github/dependabot.yml`).
 `VERSION` in `lib/periods/version.rb` in your pull request. When that PR merges to `main` and the
 tests pass, the workflow builds the gem, publishes it, and tags the commit `v<version>`. A merge that
 does not change the version finds the `v<version>` tag already present and publishes nothing. Do not
-run `rake release`, `gem push` or `git tag` by hand.
+run `rake release`, `gem push` or `git tag` by hand; `bin/publish_gem` is a break-glass fallback only (it
+does not tag).
 
 If a run publishes the package but fails to push the tag, re-run the workflow: it detects the
 published version and recreates the tag only if the published package matches the commit.

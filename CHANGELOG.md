@@ -15,6 +15,7 @@ All notable changes to periods are documented here, one entry per release. A rel
 
 ### Added
 - `gemfiles/rails_7_2.gemfile` for the Rails 7.2 leg, and a "Rails compatibility" section in the README.
+- `bin/publish_gem`, a break-glass local publish script (the normal path is the publish workflow).
 - This changelog.
 
 No library code changed: `Periods::Calculator` behaves exactly as in 0.2.0.
