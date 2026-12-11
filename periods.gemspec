@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "rails", "~> 7.2"
+  spec.add_dependency "rails", "~> 8.1"
 
   spec.add_development_dependency "bundler"
   spec.add_development_dependency "rake"
