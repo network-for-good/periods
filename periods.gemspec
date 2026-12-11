@@ -28,7 +28,8 @@ Gem::Specification.new do |spec|
   spec.executables   = spec.files.grep(%r{^exe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "rails", "~> 8.1"
+  # Dual-compatible until every consumer is on Rails 8.1 (NFG-4794). CI runs both legs; see gemfiles/.
+  spec.add_dependency "rails", ">= 7.2", "< 8.2"
 
   spec.add_development_dependency "bundler"
   spec.add_development_dependency "rake"

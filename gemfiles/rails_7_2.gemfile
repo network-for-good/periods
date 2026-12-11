@@ -1,0 +1,8 @@
+# Rails 7.2 compatibility leg (NFG-4794). The default Gemfile resolves Rails 8.1.
+# Run locally with: BUNDLE_GEMFILE=gemfiles/rails_7_2.gemfile bundle install && \
+#                   BUNDLE_GEMFILE=gemfiles/rails_7_2.gemfile bundle exec rspec
+source "https://rubygems.org"
+
+gemspec path: ".."
+
+gem "rails", "~> 7.2.0"
